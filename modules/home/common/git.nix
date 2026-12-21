@@ -1,4 +1,4 @@
-{ homeLib, ... }:
+{ config, homeLib, ... }:
 
 {
   programs.git = {
@@ -11,7 +11,7 @@
       pack.windowMemory = "256m";
       pack.packSizeLimit = "2g";
       pack.threads = 1;
-      gpg.ssh.allowedSignersFile = "~/.config/git/allowed_signers";
+      gpg.ssh.allowedSignersFile = "${config.xdg.configHome}/git/allowed_signers";
     };
     signing = {
       key = homeLib.sshSigningKey;
@@ -20,14 +20,7 @@
     };
   };
 
-  home.file.".gitconfig".text = ''
-    # Compatibility shim for tools that only read ~/.gitconfig.
-    [include]
-      path = ~/.config/git/config
-  '';
-
-  home.file.".config/git/allowed_signers".text = builtins.concatStringsSep "" (
+  xdg.configFile."git/allowed_signers".text = builtins.concatStringsSep "" (
     map (publicKey: "${homeLib.email} ${publicKey}\n") homeLib.sshPublicKeys
   );
-
 }

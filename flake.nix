@@ -1,6 +1,5 @@
 {
-  description = "flake for jet with Home Manager enabled";
-  # https://github.com/drakerossman/nixos-musings/blob/main/how-to-add-home-manager-to-nixos/flake.nix
+  description = "Framework NixOS and Home Manager configuration";
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     home-manager.url = "github:nix-community/home-manager";
@@ -48,22 +47,7 @@
       pkgs = nixpkgs.legacyPackages.${system};
     in
     {
-      formatter.${system} = pkgs.writeShellApplication {
-        name = "nix-config-fmt";
-        runtimeInputs = [
-          pkgs.fd
-          pkgs.nixfmt
-        ];
-        text = ''
-          set -euo pipefail
-
-          if [ "$#" -gt 0 ]; then
-            exec nixfmt "$@"
-          fi
-
-          exec fd --extension nix --type f --hidden --exclude .git --exec-batch nixfmt
-        '';
-      };
+      formatter.${system} = pkgs.nixfmt-tree;
       nixosConfigurations.framework = nixpkgs.lib.nixosSystem {
         modules = [
           { nixpkgs.hostPlatform = system; }

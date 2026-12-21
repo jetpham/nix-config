@@ -46,14 +46,15 @@
 
 stdenv.mkDerivation rec {
   pname = "betterbird";
-  version = "153.7.0esr-bb13";
+  version = "153.9.0esr-bb15";
 
   src = fetchurl {
     urls = [
-      "https://www.betterbird.eu/downloads/LinuxArchive/betterbird-${version}.en-US.linux-x86_64.tar.xz"
       "https://betterbird-downloads.b-cdn.net/LinuxArchive/betterbird-${version}.en-US.linux-x86_64.tar.xz"
+      "https://betterbird.eu/downloads/LinuxArchive/betterbird-${version}.en-US.linux-x86_64.tar.xz"
+      "https://betterbird.eu/downloads/LinuxArchive/Previous/betterbird-${version}.en-US.linux-x86_64.tar.xz"
     ];
-    hash = "sha256-FF0Ho0/AW7pQpBstk7xXaS4GkOV+b9nKQTwvy2QsOTQ=";
+    hash = "sha256-4ApGMELKvFsSlmlTkwKqX/ohtNEXBdNwnolZzXAPGW4=";
   };
 
   nativeBuildInputs = [

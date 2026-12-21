@@ -29,6 +29,8 @@
     settings = {
       default_shell = "${pkgs.bashInteractive}/bin/bash";
       default_layout = "zoxide-picker";
+      # Match Ghostty's fixed dark theme even when the terminal reports light mode.
+      theme = "default";
       pane_frames = false;
       simplified_ui = true;
       mouse_mode = true;
@@ -61,6 +63,8 @@
   programs.ghostty = {
     enable = true;
     settings = {
+      # io_uring counts idle terminal event waits toward Linux I/O pressure.
+      async-backend = "epoll";
       window-decoration = false;
       font-family = "CommitMono Nerd Font";
       font-size = 12;

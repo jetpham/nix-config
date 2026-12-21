@@ -1,9 +1,11 @@
 {
+  config,
   pkgs,
   ...
 }:
 
 let
+  zenRoutingPython = pkgs.python3.withPackages (ps: [ ps.lz4 ]);
   firefoxAddons = pkgs.nur.repos.rycee.firefox-addons;
   autoTabDiscard = firefoxAddons.auto-tab-discard;
   pangramAiDetection = firefoxAddons.buildFirefoxXpiAddon {
@@ -55,11 +57,16 @@ let
   ];
 in
 {
+  # Zen stores the external-link destination in its writable Space Routing file.
+  home.activation.zenExternalLinks = config.lib.dag.entryAfter [ "linkGeneration" ] ''
+    run ${zenRoutingPython}/bin/python3 ${./scripts/zen-external-links.py} \
+      "${config.xdg.configHome}/zen/default/zen-space-routing.jsonlz4"
+  '';
+
   programs.zen-browser = {
     enable = true;
     policies = {
-      # Application policies also cover the existing "Default Profile", rather
-      # than only the separate Home Manager profiles.default directory.
+      # Apply the discard policy to every Zen profile.
       ExtensionSettings.${autoTabDiscard.addonId} = {
         installation_mode = "force_installed";
         install_url = "file://${autoTabDiscard}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/${autoTabDiscard.addonId}.xpi";
@@ -167,6 +174,8 @@ in
         "zen.theme.border-radius" = 0;
         "zen.theme.content-element-separation" = 0;
         "zen.view.compact.show-sidebar-and-toolbar-on-hover" = true;
+        "zen.little-window.urlbar-opens-new-window" = false;
+        "zen.little-window.link-activation-method" = "none";
       };
       userChrome = ''
         @-moz-document url("chrome://browser/content/browser.xhtml") {

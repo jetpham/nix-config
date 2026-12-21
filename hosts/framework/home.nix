@@ -6,6 +6,19 @@
   ...
 }:
 
+let
+  bluetoothBatteryMeter = pkgs.gnomeExtensions.bluetooth-battery-meter;
+  # BudsLink saves this default per headset on first connection. Keep automatic
+  # media playback opt-in when enabling battery reporting.
+  budslink = pkgs.budslink.overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      substituteInPlace src/lib/devices/airpods/airpodsDevice.js \
+        --replace-fail "'wear-detection-mode': 1," "'wear-detection-mode': 0,"
+    '';
+  });
+  codexDesktop =
+    inputs.codex-desktop-linux.packages.${pkgs.stdenv.hostPlatform.system}.codex-desktop-remote-mobile-control;
+in
 {
   imports = [
     inputs.codex-desktop-linux.homeManagerModules.default
@@ -13,18 +26,32 @@
     ./home-qbittorrent.nix
     ./home-media.nix
     ./home-vpn-toggle.nix
+    ./home-local-llm.nix
   ];
 
   programs.codexDesktopLinux = {
     enable = true;
+    package = codexDesktop;
     cliPackage = pkgs.codex;
     remoteMobileControl.enable = true;
   };
 
+  # MCP launchers can use this path across Nix store changes.
+  xdg.dataFile."codex-desktop-resources".source = "${codexDesktop}/opt/codex-desktop/resources";
+
   # Keep the GNOME capture extension on the same revision as the T3 desktop.
   xdg.dataFile."gnome-shell/extensions/snap-shot@t3.codes".source =
     "${pkgs.t3code-unwrapped-nightly.src}/apps/desktop/gnome-extension";
-  dconf.settings."org/gnome/shell".enabled-extensions = [ "snap-shot@t3.codes" ];
+  dconf.settings."org/gnome/shell".enabled-extensions = [
+    "snap-shot@t3.codes"
+    bluetoothBatteryMeter.extensionUuid
+  ];
+  dconf.settings."org/gnome/shell/extensions/Bluetooth-Battery-Meter" = {
+    enable-companion = true;
+    popup-in-quick-settings = true;
+    circle-widget-color = 0; # Symbolic battery gauge in the device details.
+    indicator-type = 0; # Keep the status in the existing Bluetooth menu.
+  };
 
   # Let Mutter match Xwayland rendering to the display scale. A global 1.0
   # override makes legacy apps blurry on the laptop's 200% display.
@@ -68,6 +95,8 @@
   '';
 
   home.packages = with pkgs; [
+    bluetoothBatteryMeter
+    budslink
     darktable
     digikam
     element-desktop
@@ -82,7 +111,6 @@
     vesktop
     vlc
     yacreader
-    zulip
 
     gnomeExtensions.tailscale-qs
     homePackages.evilBitToggleExtension

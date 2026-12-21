@@ -11,13 +11,39 @@ This flake defines the `framework` host.
 - `overlays/`: nixpkgs overlays and package overrides
 - `modules/nixos/common/`: shared NixOS system modules
 - `modules/home/common/`: shared Home Manager modules
-- `modules/home/optional/`: optional Home Manager modules not imported by default
 - `hosts/framework/`: NixOS and Home Manager configuration for the Framework laptop
 - `pkgs/`: local package definitions
 - `gnome-extensions/`: local GNOME Shell extensions
 - `secrets/`: agenix-encrypted secrets
 
-Framework currently uses GNOME. `modules/home/optional/sway.nix` is an inactive alternative configuration and is not imported.
+Framework uses GNOME. The flake lock pins NixOS and Home Manager inputs.
+`system.stateVersion` and `home.stateVersion` record the defaults used for
+persistent state and do not select the installed release.
+
+## Offline laptop model
+
+`hosts/framework/home-local-llm.nix` runs the exact Huihui Qwen3.6 35B A3B
+abliterated MTP `Q4_K` GGUF with the Vulkan build of llama.cpp. The user service
+`local-llm` downloads a pinned model revision into
+`~/Documents/local-models/huihui-qwen3.6/model.gguf`, resumes interrupted downloads,
+and checks SHA-256 before making it available. The GGUF is outside the Nix store.
+
+The API binds to `http://127.0.0.1:8081/v1`. Its router loads the model on the first
+prompt, keeps it warm, and unloads its model/KV memory after 15 idle minutes.
+The initial context is 32,768 tokens with one inference slot. MTP speculation is
+not enabled yet; benchmark ordinary Vulkan inference and tool calls before
+enabling `spec-type = draft-mtp` in the preset.
+
+Select OpenCode in T3, then choose
+`framework/huihui-qwen3.6-35b-a3b-q4-k` (Framework offline). The OpenCode provider
+has a 15-minute response-header timeout to accommodate cold starts. Only model
+inference is local; tools that access the internet still need a connection.
+
+Check startup/download progress with `journalctl --user -u local-llm -f`.
+Use `systemctl --user stop local-llm` to stop it, or
+`systemctl --user restart local-llm` to resume a failed download/startup.
+After downloading, `curl http://127.0.0.1:8081/v1/models` should list the model as
+unloaded until its first prompt. End-to-end inference requires the full download.
 
 ## Boot Display
 
@@ -37,6 +63,10 @@ nix build --no-link --print-build-logs path:.#nixosConfigurations.framework.conf
 ```
 
 The repository uses direnv via `.envrc` with `use flake`.
+
+Framework uses the flake's pinned nixpkgs registry entry for `nixpkgs#…` and
+`<nixpkgs>`. The system disables Nix channels and manages the `/etc/nixos`
+symlink to this checkout through systemd-tmpfiles.
 
 ## Switching
 
@@ -63,6 +93,8 @@ Build and make the new generation the next boot without switching now:
 ```sh
 nhb
 ```
+
+Zen uses the Home Manager profile under `~/.config/zen/default`.
 
 ## Updating
 
@@ -124,6 +156,8 @@ system images in a project's own declarative development workspace instead.
 The unofficial [ChatGPT Desktop for Linux](https://github.com/ilysenko/codex-desktop-linux) runs on Framework with experimental Linux Remote support. Local threads use `/home/jet/.codex` and are remotely available while ChatGPT Desktop is running and the laptop is awake.
 
 Codex Remote uses OpenAI's outbound relay. The app-server Unix socket is not exposed through Tailscale.
+The Codex MCP launchers use `~/.local/share/codex-desktop-resources`, which
+Home Manager updates with the desktop package.
 
 Generate a separate short-lived pairing code:
 

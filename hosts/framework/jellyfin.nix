@@ -1,6 +1,5 @@
 {
   config,
-  lib,
   pkgs,
   ...
 }:
@@ -169,25 +168,23 @@ in
       };
     };
   };
+  # Let the server finish closing its clients and library on shutdown.
+  systemd.services.jellyfin.serviceConfig.TimeoutStopSec = "60s";
+
   networking.firewall = {
     interfaces.pixel-usb = {
-      allowedTCPPorts = [ 8080 8096 ];
+      allowedTCPPorts = [
+        8080
+        8096
+      ];
       allowedUDPPorts = [ 7359 ];
     };
     # DHCP requests originate from 0.0.0.0 before the phone has an address.
     interfaces.wlp192s0.allowedUDPPorts = [ 67 ];
-    extraCommands = lib.mkAfter (
-      ''
-        iptables -w -A nixos-fw -i tailscale0 -s 100.106.98.89/32 -p tcp --dport 8096 -j nixos-fw-accept
-        iptables -w -A nixos-fw -i tailscale0 -s 100.106.98.89/32 -p tcp --dport 8080 -j nixos-fw-accept
-        iptables -w -A nixos-fw -i wlp192s0 -s 10.42.0.0/24 -p tcp -m multiport --dports 53,8080,8096 -j nixos-fw-accept
-        iptables -w -A nixos-fw -i wlp192s0 -s 10.42.0.0/24 -p udp -m multiport --dports 53,7359 -j nixos-fw-accept
-      ''
-      + lib.optionalString config.networking.enableIPv6 ''
-        ip6tables -w -A nixos-fw -i tailscale0 -s fd7a:115c:a1e0::1433:6259/128 -p tcp --dport 8096 -j nixos-fw-accept
-        ip6tables -w -A nixos-fw -i tailscale0 -s fd7a:115c:a1e0::1433:6259/128 -p tcp --dport 8080 -j nixos-fw-accept
-      ''
-    );
+    extraInputRules = ''
+      iifname "wlp192s0" ip saddr 10.42.0.0/24 tcp dport { 53, 8080, 8096 } accept
+      iifname "wlp192s0" ip saddr 10.42.0.0/24 udp dport { 53, 7359 } accept
+    '';
   };
   environment.systemPackages = [
     pkgs.jellyfin-desktop

@@ -6,12 +6,22 @@
 }:
 
 let
+  passwordLogin = lib.mkBefore [
+    {
+      settings."org/gnome/login-screen" = {
+        enable-password-authentication = true;
+        enable-fingerprint-authentication = false;
+      };
+      lockAll = true;
+    }
+  ];
   t3codeServerPort = 3773;
   t3codeTailnetPort = 8443;
   t3codeStateDir = "/home/jet/.t3";
+  configDirectory = "/home/jet/Documents/nix-config";
   pixel10TailscaleIpv4 = "100.106.98.89";
   pixel10TailscaleIpv6 = "fd7a:115c:a1e0::1433:6259";
-  previewPortRange = "5100:5199";
+  pixelTailnetPorts = "{ ${toString t3codeTailnetPort}, 5100-5199, 8080, 8096 }";
   t3codePair = pkgs.writeShellApplication {
     name = "t3code-pair";
     runtimeInputs = [ pkgs.t3code ];
@@ -35,6 +45,8 @@ in
   networking.hostName = "framework";
   networking.modemmanager.enable = false;
 
+  systemd.tmpfiles.settings."10-nixos-source"."/etc/nixos"."L+".argument = configDirectory;
+
   users.users.jet.extraGroups = [
     "dialout"
     "kvm"
@@ -48,21 +60,26 @@ in
     pkgs.openssh
     pkgs.procps
     (pkgs.python3.withPackages (ps: [ ps.pygobject3 ]))
-    pkgs.tailscale
     t3codePair
   ];
 
-  networking.firewall.checkReversePath = "loose";
-  networking.firewall.extraCommands = ''
-    iptables -w -A nixos-fw -i tailscale0 -s ${pixel10TailscaleIpv4}/32 -p tcp --dport ${toString t3codeTailnetPort} -j nixos-fw-accept
-    iptables -w -A nixos-fw -i tailscale0 -s ${pixel10TailscaleIpv4}/32 -p tcp --dport ${previewPortRange} -j nixos-fw-accept
+  networking.firewall.extraInputRules = ''
+    iifname "tailscale0" ip saddr ${pixel10TailscaleIpv4} tcp dport ${pixelTailnetPorts} accept
   ''
   + lib.optionalString config.networking.enableIPv6 ''
-    ip6tables -w -A nixos-fw -i tailscale0 -s ${pixel10TailscaleIpv6}/128 -p tcp --dport ${toString t3codeTailnetPort} -j nixos-fw-accept
-    ip6tables -w -A nixos-fw -i tailscale0 -s ${pixel10TailscaleIpv6}/128 -p tcp --dport ${previewPortRange} -j nixos-fw-accept
+    iifname "tailscale0" ip6 saddr ${pixel10TailscaleIpv6} tcp dport ${pixelTailnetPorts} accept
   '';
 
-  services.tailscale.enable = true;
+  services.tailscale = {
+    enable = true;
+    openFirewall = true;
+    useRoutingFeatures = "client";
+    extraSetFlags = [
+      "--operator=jet"
+      "--exit-node-allow-lan-access=true"
+    ];
+  };
+  systemd.services.tailscaled.environment.TS_DEBUG_FIREWALL_MODE = "nftables";
   systemd.services.tailscaled.serviceConfig.TimeoutStopSec = "10s";
 
   systemd.user.settings.Manager.DefaultTimeoutStopSec = "10s";
@@ -70,18 +87,14 @@ in
   systemd.settings.Manager.RebootWatchdogSec = "0";
   boot.initrd.systemd.settings.Manager.RebootWatchdogSec = "0";
 
-  systemd.services.tailscale-set-operator = {
-    description = "Set Tailscale local preferences";
-    after = [ "tailscaled.service" ];
-    requires = [ "tailscaled.service" ];
-    wantedBy = [ "multi-user.target" ];
-    serviceConfig.Type = "oneshot";
-    serviceConfig.RemainAfterExit = true;
-    path = [ pkgs.tailscale ];
-    script = ''
-      tailscale set --operator=jet
-      tailscale set --exit-node-allow-lan-access=true
-    '';
+  # The monotonic clock can advance during s2idle while logind is frozen.
+  # A watchdog restart at wake can leave GNOME unable to reopen input devices.
+  systemd.services.systemd-logind.serviceConfig.WatchdogSec = "0";
+
+  services.fprintd.enable = false;
+  programs.dconf.profiles = {
+    gdm.databases = passwordLogin;
+    user.databases = passwordLogin;
   };
 
   systemd.services.t3code = {
@@ -119,7 +132,7 @@ in
     serviceConfig = {
       Type = "simple";
       User = "jet";
-      WorkingDirectory = "/home/jet/Documents/nix-config";
+      WorkingDirectory = configDirectory;
       Environment = [
         "HOME=/home/jet"
         "T3CODE_HOME=${t3codeStateDir}"
@@ -127,7 +140,7 @@ in
         "NIX_LD=${config.environment.sessionVariables.NIX_LD}"
         "NIX_LD_LIBRARY_PATH=${config.environment.sessionVariables.NIX_LD_LIBRARY_PATH}"
       ];
-      ExecStart = "${pkgs.t3code}/bin/t3 serve --host 127.0.0.1 --port ${toString t3codeServerPort} --base-dir ${t3codeStateDir} --auto-bootstrap-project-from-cwd --no-browser /home/jet/Documents/nix-config";
+      ExecStart = "${pkgs.t3code}/bin/t3 serve --host 127.0.0.1 --port ${toString t3codeServerPort} --base-dir ${t3codeStateDir} --no-browser ${configDirectory}";
       Restart = "always";
       RestartSec = 5;
       SuccessExitStatus = [ 130 ];
@@ -179,6 +192,23 @@ in
   };
 
   programs.steam.enable = true;
+
+  # Linux 6.18.67. The first patch includes both DisplayID passthrough
+  # and AMD's DSC rate-control corrections. Keep these in the flake.
+  boot.kernelPatches = [
+    {
+      name = "vesa-dsc-bpp";
+      patch = ./patches/vesa-dsc-bpp.patch;
+    }
+    {
+      name = "amdgpu-beyond-dsc-slices";
+      patch = ./patches/amdgpu-beyond-dsc-slices.patch;
+    }
+  ];
+
+  # Match the Beyond's initial panel tables on the first modeset. Toggle
+  # /sys/module/amdgpu/parameters/beyond_dsc_slices before the next lease.
+  boot.kernelParams = [ "amdgpu.beyond_dsc_slices=1" ];
 
   boot.extraModulePackages = [
     (pkgs.symlinkJoin {

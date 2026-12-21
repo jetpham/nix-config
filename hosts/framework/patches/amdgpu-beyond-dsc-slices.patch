@@ -1,0 +1,51 @@
+Subject: [PATCH] drm/amd/display: allow factory DSC slice heights on Bigscreen Beyond
+
+For the two factory DSC rasters, try the same slice heights as the
+initial panel PPS. Leave the option off by default and only apply it
+to the BIG:1234 fixed 8 bpp profile on native DisplayPort. The
+uncompressed BIG:5095 profile and unrelated displays keep their policy.
+
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
+@@ -7100,6 +7100,33 @@
+ 	}
+ }
+ 
++static bool beyond_dsc_slices;
++module_param(beyond_dsc_slices, bool, 0600);
++MODULE_PARM_DESC(beyond_dsc_slices,
++		 "Use Bigscreen Beyond factory DSC slice heights on the next modeset");
++
++/*
++ * BIG:1234 panel presets in display firmware 0.4.4 use two slice rows
++ * at 5088x2544 and one at 3840x1920. The debugfs controls only work
++ * after the first stream is active. Let DC compute the matching PPS
++ * from the outset, keeping its link checks and later debugfs overrides.
++ */
++static void beyond_dsc_options(const struct amdgpu_dm_connector *aconnector,
++			       const struct dc_crtc_timing *timing,
++			       struct dc_dsc_config_options *options)
++{
++	if (!READ_ONCE(beyond_dsc_slices) || !aconnector->drm_edid ||
++	    timing->dsc_fixed_bits_per_pixel_x16 != 8 * 16 ||
++	    drm_edid_get_panel_id(aconnector->drm_edid) !=
++		    drm_edid_encode_panel_id('B', 'I', 'G', 0x1234))
++		return;
++
++	if (timing->h_addressable == 5088 && timing->v_addressable == 2544)
++		options->dsc_min_slice_height_override = 1272;
++	else if (timing->h_addressable == 3840 && timing->v_addressable == 1920)
++		options->dsc_min_slice_height_override = 1920;
++}
++
+ static void apply_dsc_policy_for_stream(struct amdgpu_dm_connector *aconnector,
+ 					struct dc_sink *sink, struct dc_stream_state *stream,
+ 					struct dsc_dec_dpcd_caps *dsc_caps)
+@@ -7131,6 +7158,7 @@
+ 
+ 	} else if (sink->sink_signal == SIGNAL_TYPE_DISPLAY_PORT) {
+ 		if (sink->link->dpcd_caps.dongle_type == DISPLAY_DONGLE_NONE) {
++			beyond_dsc_options(aconnector, &stream->timing, &dsc_options);
+ 			if (dc_dsc_compute_config(aconnector->dc_link->ctx->dc->res_pool->dscs[0],
+ 						dsc_caps,
+ 						&dsc_options,

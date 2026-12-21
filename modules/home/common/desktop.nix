@@ -46,7 +46,6 @@ let
     chatDesktopId
     "betterbird.desktop"
     "signal.desktop"
-    "zulip.desktop"
   ];
   autoMoveApplications = [
     "zen-beta.desktop:1"
@@ -56,7 +55,6 @@ let
     "${chatDesktopId}:3"
     "betterbird.desktop:4"
     "signal.desktop:5"
-    "zulip.desktop:6"
   ];
   autostartEntries = [
     "${homeLib.zenStartup}/share/applications/zen-startup.desktop"
@@ -64,7 +62,6 @@ let
     "${homeLib.vesktopStartup}/share/applications/vesktop-startup.desktop"
     "${homeLib.betterbirdStartup}/share/applications/betterbird-startup.desktop"
     "${homeLib.signalStartup}/share/applications/signal-startup.desktop"
-    "${homeLib.zulipStartup}/share/applications/zulip-startup.desktop"
   ];
   extraEnabledExtensions = [
     "tailscale-gnome-qs@tailscale-qs.github.io"
@@ -155,6 +152,9 @@ in
     "org/gnome/system/location" = {
       enabled = true;
     };
+    "org/gnome/desktop/sound" = {
+      allow-volume-above-100-percent = true;
+    };
     "org/gnome/desktop/media-handling" = {
       automount = true;
       automount-open = false;
@@ -188,7 +188,7 @@ in
     };
     "org/gnome/desktop/wm/preferences" = {
       focus-mode = "click";
-      num-workspaces = 6;
+      num-workspaces = 5;
     };
     "org/gnome/shell" = {
       disable-user-extensions = false;
@@ -222,7 +222,6 @@ in
       switch-to-workspace-3 = [ "<Super>3" ];
       switch-to-workspace-4 = [ "<Super>4" ];
       switch-to-workspace-5 = [ "<Super>5" ];
-      switch-to-workspace-6 = [ "<Super>6" ];
     };
     "org/gnome/shell/keybindings" = {
       switch-to-application-1 = [ ];

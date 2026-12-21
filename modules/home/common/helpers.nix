@@ -145,12 +145,6 @@ let
       exec ${ghosttyLaunchCommand} "$@"
     '';
   };
-  ghosttyLocalLauncher = pkgs.writeShellApplication {
-    name = "ghostty-local";
-    text = ''
-      exec ${ghosttyLaunchCommand} "$@"
-    '';
-  };
   zellijSyncTabName = pkgs.writeShellApplication {
     name = "zellij-sync-tab-name";
     runtimeInputs = [
@@ -247,38 +241,6 @@ let
     noDisplay = true;
     categories = [ "Network" ];
   };
-  zulipLauncher = pkgs.writeShellApplication {
-    name = "zulip-fullscreen";
-    text = ''
-      # Zulip restores electron-window-state rather than honoring --start-fullscreen.
-      ${pkgs.python3}/bin/python3 - <<'PY'
-      import json
-      import os
-      from pathlib import Path
-      import tempfile
-
-      config_root = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-      state_path = config_root / "Zulip/config/window-state.json"
-      state_path.parent.mkdir(parents=True, exist_ok=True)
-      state = json.loads(state_path.read_text()) if state_path.exists() else {}
-      state["isFullScreen"] = True
-      with tempfile.NamedTemporaryFile(mode="w", dir=state_path.parent, delete=False) as output:
-          json.dump(state, output)
-          temporary_path = output.name
-      os.replace(temporary_path, state_path)
-      PY
-      exec ${pkgs.zulip}/bin/zulip "$@"
-    '';
-  };
-  zulipStartup = pkgs.makeDesktopItem {
-    name = "zulip-startup";
-    desktopName = "Zulip Startup";
-    comment = "Launch Zulip in fullscreen";
-    exec = "${zulipLauncher}/bin/zulip-fullscreen";
-    terminal = false;
-    noDisplay = true;
-    categories = [ "Network" ];
-  };
 in
 {
   _module.args.homeLib = {
@@ -288,7 +250,6 @@ in
       betterbirdLauncher
       email
       ghosttyLaunchCommand
-      ghosttyLocalLauncher
       ghosttyZellijLauncher
       ghosttyZellijStartup
       greptileSkills
@@ -303,8 +264,6 @@ in
       zellijNewTabZoxide
       zellijPersistentSession
       zellijSyncTabName
-      zulipStartup
-      zulipLauncher
       vesktopStartup
       ;
   };
