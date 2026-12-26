@@ -83,6 +83,21 @@ let
     '';
   };
 
+  worldCalendarExtension = pkgs.stdenvNoCC.mkDerivation {
+    pname = "gnome-shell-extension-world-calendar";
+    version = "1";
+    src = ../../../gnome-extensions/world-calendar;
+
+    installPhase = ''
+      runHook preInstall
+
+      mkdir -p "$out/share/gnome-shell/extensions/world-calendar@jetpham.github.com"
+      cp -r . "$out/share/gnome-shell/extensions/world-calendar@jetpham.github.com"
+
+      runHook postInstall
+    '';
+  };
+
   evilBitToggleExtension = pkgs.stdenvNoCC.mkDerivation {
     pname = "gnome-shell-extension-evil-bit-toggle";
     version = "1";
@@ -155,7 +170,7 @@ in
 
 {
   _module.args.homePackages = {
-    inherit evilBitToggleExtension;
+    inherit evilBitToggleExtension worldCalendarExtension;
   };
 
   home.packages = sharedPackages;

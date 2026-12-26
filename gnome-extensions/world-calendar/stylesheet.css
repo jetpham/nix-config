@@ -1,0 +1,42 @@
+.world-calendar-panel-clock {
+  padding-left: 2px;
+  padding-right: 2px;
+}
+
+.world-calendar-column {
+  spacing: 2px;
+}
+
+.world-calendar-city {
+  font-size: 0.8em;
+  font-weight: bold;
+  opacity: 0.72;
+  padding-bottom: 4px;
+}
+
+.world-calendar-weekday {
+  font-size: 0.9em;
+  font-weight: bold;
+}
+
+.world-calendar-date {
+  font-size: 1.25em;
+  font-weight: bold;
+}
+
+.world-calendar-time {
+  font-size: 0.9em;
+  padding-bottom: 12px;
+}
+
+.world-calendar-lock-clock {
+  font-size: 1.5em;
+  font-weight: bold;
+  padding: 3px;
+}
+
+.world-calendar-lock-prompt-times {
+  font-size: 0.85em;
+  padding-top: 16px;
+  text-align: center;
+}

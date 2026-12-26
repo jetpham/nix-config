@@ -191,6 +191,7 @@ in
       num-workspaces = 5;
     };
     "org/gnome/shell" = {
+      always-show-log-out = true;
       disable-user-extensions = false;
       enabled-extensions = [
         "hidetopbar@mathieu.bidon.ca"
@@ -200,6 +201,7 @@ in
         "clipboard-indicator@tudmotu.com"
         "auto-move-windows@gnome-shell-extensions.gcampax.github.com"
         "reduced-motion-toggle@jetpham.github.com"
+        "world-calendar@jetpham.github.com"
       ]
       ++ extraEnabledExtensions;
       favorite-apps = favoriteApps;

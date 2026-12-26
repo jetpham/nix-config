@@ -42,6 +42,8 @@ in
   # Keep the GNOME capture extension on the same revision as the T3 desktop.
   xdg.dataFile."gnome-shell/extensions/snap-shot@t3.codes".source =
     "${pkgs.t3code-unwrapped-nightly.src}/apps/desktop/gnome-extension";
+  xdg.dataFile."gnome-shell/extensions/world-calendar@jetpham.github.com".source =
+    "${homePackages.worldCalendarExtension}/share/gnome-shell/extensions/world-calendar@jetpham.github.com";
   dconf.settings."org/gnome/shell".enabled-extensions = [
     "snap-shot@t3.codes"
     bluetoothBatteryMeter.extensionUuid
