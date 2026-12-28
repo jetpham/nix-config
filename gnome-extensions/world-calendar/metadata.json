@@ -1,7 +1,6 @@
 {
-  "uuid": "world-calendar@jetpham.github.com",
+  "uuid": "desktop-world-calendar@jetpham.github.com",
   "name": "World Calendar",
   "description": "Shows Los Angeles, Berlin, and Tokyo clocks and calendars in the GNOME date menu.",
-  "shell-version": ["51"],
-  "session-modes": ["user", "unlock-dialog"]
+  "shell-version": ["51"]
 }

@@ -78,30 +78,6 @@ class ZonedCalendar extends Calendar.Calendar {
 
 export default class WorldCalendarExtension extends Extension {
     enable() {
-        this._screenShield = Main.screenShield;
-        this._originalEnsureUnlockDialog = this._screenShield._ensureUnlockDialog;
-        this._ensureUnlockDialog = (...args) => {
-            const result = this._originalEnsureUnlockDialog.apply(this._screenShield, args);
-            if (result) {
-                this._setupUnlockDialog(this._screenShield._dialog);
-                this._showPasswordImmediately(this._screenShield._dialog);
-            }
-            return result;
-        };
-        this._screenShield._ensureUnlockDialog = this._ensureUnlockDialog;
-        this._originalResetLockScreen = this._screenShield._resetLockScreen;
-        this._resetLockScreen = params => {
-            const result = this._originalResetLockScreen.call(this._screenShield, {
-                ...params,
-                animateLockScreen: false,
-                fadeToBlack: false,
-            });
-            this._showPasswordImmediately(this._screenShield._dialog);
-            return result;
-        };
-        this._screenShield._resetLockScreen = this._resetLockScreen;
-        this._setupUnlockDialog(this._screenShield._dialog);
-
         this._dateMenu = Main.panel.statusArea.dateMenu;
         const menu = this._dateMenu;
 
@@ -157,7 +133,6 @@ export default class WorldCalendarExtension extends Extension {
     _update(resetCalendars) {
         const now = new Date();
         this._panelClock.text = ZONES.map(zone => zoneText(now, zone)).join('  ·  ');
-        this._updateLockTimes(now);
         for (const {zone, calendar, weekday, date, time} of this._columns) {
             const current = localDateInZone(now, zone.timeZone);
             const previous = calendar._zonedToday;
@@ -180,77 +155,7 @@ export default class WorldCalendarExtension extends Extension {
         }
     }
 
-    _setupUnlockDialog(dialog) {
-        if (!dialog || this._lockDialog === dialog)
-            return;
-
-        this._lockDialog = dialog;
-        this._lockClockLabels = ZONES.map(zone => {
-            const label = new St.Label({
-                style_class: 'world-calendar-lock-clock',
-                x_align: Clutter.ActorAlign.CENTER,
-            });
-            dialog._clock.insert_child_below(label, dialog._hint);
-            return label;
-        });
-        dialog._clock._time.hide();
-        dialog._clock._date.hide();
-
-        this._promptTimes = new St.Label({
-            style_class: 'world-calendar-lock-prompt-times',
-            x_align: Clutter.ActorAlign.CENTER,
-        });
-        dialog._promptBox.add_child(this._promptTimes);
-        this._lockDestroyedId = dialog.connect('destroy', () => {
-            this._lockDialog = null;
-            this._lockClockLabels = null;
-            this._promptTimes = null;
-            this._lockDestroyedId = 0;
-        });
-        this._updateLockTimes(new Date());
-        this._showPasswordImmediately(dialog);
-    }
-
-    _showPasswordImmediately(dialog) {
-        if (!dialog || dialog !== this._lockDialog)
-            return;
-
-        dialog._showPrompt();
-        dialog._adjustment.remove_transition('value');
-        dialog._adjustment.value = 1;
-
-        const prompt = dialog._authPrompt;
-        if (prompt) {
-            // Password authentication may still be starting. Let typing begin
-            // while GNOME waits for the verifier's first question.
-            prompt.startPreemptiveInput();
-            prompt._entryArea.show();
-            prompt._entry.grab_key_focus();
-        }
-    }
-
-    _updateLockTimes(now) {
-        if (!this._lockClockLabels)
-            return;
-        const lines = ZONES.map(zone => zoneText(now, zone));
-        this._lockClockLabels.forEach((label, index) => {
-            label.text = lines[index];
-        });
-        this._promptTimes.text = lines.join('\n');
-    }
-
     disable() {
-        if (this._screenShield._ensureUnlockDialog === this._ensureUnlockDialog)
-            this._screenShield._ensureUnlockDialog = this._originalEnsureUnlockDialog;
-        if (this._screenShield._resetLockScreen === this._resetLockScreen)
-            this._screenShield._resetLockScreen = this._originalResetLockScreen;
-        if (this._lockDialog) {
-            this._lockDialog.disconnect(this._lockDestroyedId);
-            this._lockDialog._clock._time.show();
-            this._lockDialog._clock._date.show();
-            this._lockClockLabels.forEach(label => label.destroy());
-            this._promptTimes.destroy();
-        }
         GLib.source_remove(this._timerId);
         this._dateMenu.menu.disconnect(this._openId);
         for (const {column} of this._columns)

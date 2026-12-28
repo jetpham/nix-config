@@ -201,7 +201,7 @@ in
         "clipboard-indicator@tudmotu.com"
         "auto-move-windows@gnome-shell-extensions.gcampax.github.com"
         "reduced-motion-toggle@jetpham.github.com"
-        "world-calendar@jetpham.github.com"
+        "desktop-world-calendar@jetpham.github.com"
       ]
       ++ extraEnabledExtensions;
       favorite-apps = favoriteApps;

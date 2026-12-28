@@ -28,15 +28,3 @@
   font-size: 0.9em;
   padding-bottom: 12px;
 }
-
-.world-calendar-lock-clock {
-  font-size: 1.5em;
-  font-weight: bold;
-  padding: 3px;
-}
-
-.world-calendar-lock-prompt-times {
-  font-size: 0.85em;
-  padding-top: 16px;
-  text-align: center;
-}

@@ -91,8 +91,8 @@ let
     installPhase = ''
       runHook preInstall
 
-      mkdir -p "$out/share/gnome-shell/extensions/world-calendar@jetpham.github.com"
-      cp -r . "$out/share/gnome-shell/extensions/world-calendar@jetpham.github.com"
+      mkdir -p "$out/share/gnome-shell/extensions/desktop-world-calendar@jetpham.github.com"
+      cp -r . "$out/share/gnome-shell/extensions/desktop-world-calendar@jetpham.github.com"
 
       runHook postInstall
     '';
