@@ -104,10 +104,10 @@
     codex =
       let
         # Codex publishes its rolling prerelease channel as alpha.
-        version = "0.180.0-alpha.19";
+        version = "0.181.0-alpha.34";
         codeModeHostSrc = prev.fetchurl {
           url = "https://github.com/openai/codex/releases/download/rust-v${version}/codex-code-mode-host-x86_64-unknown-linux-musl.tar.gz";
-          hash = "sha256-9lbkDHYmFiFD0RKXalVGBMxqHbYkNP8LW9BcvfOw2Ys=";
+          hash = "sha256-sGukpW77m/dyo/I+qBYmOK9jfBVIvAS4V2IoOBpJQkU=";
         };
       in
       prev.stdenvNoCC.mkDerivation {
@@ -115,7 +115,7 @@
         inherit version;
         src = prev.fetchurl {
           url = "https://github.com/openai/codex/releases/download/rust-v${version}/codex-x86_64-unknown-linux-musl.tar.gz";
-          hash = "sha256-HU3zzCzVFHkZYzOuTn9Cu79ogye00LOuPg+zT+JUsxE=";
+          hash = "sha256-EN6ptHB+Y2/+lP5sqVklkyLrUHEyTdifAAKm/dYrCMA=";
         };
         sourceRoot = ".";
         nativeBuildInputs = [ prev.makeWrapper ];
@@ -172,21 +172,21 @@
       }).overrideAttrs
         (
           finalAttrs: previousAttrs: {
-            version = "0.1.18-nightly.20261221.6587";
+            version = "0.1.19-nightly.20261229.6978";
             meta = previousAttrs.meta // {
               changelog = "https://github.com/pingdotgg/t3code/releases/tag/v${finalAttrs.version}";
             };
             src = final.fetchFromGitHub {
               owner = "pingdotgg";
               repo = "t3code";
-              rev = "e6cb4d2b65827c6501f672e31905e6acb7667c6a";
-              hash = "sha256-ppeDOdilzflKpGOdefvmJ1N5hbzK+yE+WygNOr6SDDQ=";
+              rev = "aeb0d6df6cba49907edc7dab83446dcfb1b85174";
+              hash = "sha256-ibwTO+o2uiMh0mv0dZ9mD2g0xoWk/gm0KAtpZnjAv8I=";
             };
             pnpmDeps = previousAttrs.pnpmDeps.overrideAttrs (_: {
               pnpm_config_fetch_retries = 5;
               pnpm_config_fetch_timeout = 600000;
               pnpm_config_network_concurrency = 8;
-              outputHash = "sha256-LhLtIKpAYqojKtgnTXvIm48V53DGTdPz1aeIwBzTG84=";
+              outputHash = "sha256-zBQ15A5nZ2uO3Fa/wni0ZITo5rB+aThZwz6OPzcGxV0=";
             });
             # SnapShots probes this bundle even when GNOME already has the
             # extension installed. The upstream Nix install phase omits it.

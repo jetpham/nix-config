@@ -193,7 +193,7 @@ in
 
   programs.steam.enable = true;
 
-  # Linux 6.18.67. The first patch includes both DisplayID passthrough
+  # The first patch includes both DisplayID passthrough
   # and AMD's DSC rate-control corrections. Keep these in the flake.
   boot.kernelPatches = [
     {
