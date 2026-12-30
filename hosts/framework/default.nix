@@ -1,5 +1,6 @@
 {
   config,
+  frameworkKernelPkgs,
   lib,
   pkgs,
   ...
@@ -193,6 +194,9 @@ in
 
   programs.steam.enable = true;
 
+  # Keep the built Framework kernel and its matching module packages.
+  boot.kernelPackages = frameworkKernelPkgs.linuxPackages;
+
   # The first patch includes both DisplayID passthrough
   # and AMD's DSC rate-control corrections. Keep these in the flake.
   boot.kernelPatches = [
@@ -211,7 +215,7 @@ in
   boot.kernelParams = [ "amdgpu.beyond_dsc_slices=1" ];
 
   boot.extraModulePackages = [
-    (pkgs.symlinkJoin {
+    (frameworkKernelPkgs.symlinkJoin {
       name = "v4l2loopback-modules";
       paths = [ config.boot.kernelPackages.v4l2loopback ];
       # The package's depmod indexes describe only this extra module and

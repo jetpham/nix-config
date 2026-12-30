@@ -2,6 +2,7 @@
   description = "Framework NixOS and Home Manager configuration";
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    framework-kernel-nixpkgs.url = "github:NixOS/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     bootvine = {
@@ -49,6 +50,7 @@
     {
       formatter.${system} = pkgs.nixfmt-tree;
       nixosConfigurations.framework = nixpkgs.lib.nixosSystem {
+        specialArgs.frameworkKernelPkgs = inputs.framework-kernel-nixpkgs.legacyPackages.${system};
         modules = [
           { nixpkgs.hostPlatform = system; }
           ./hosts/framework

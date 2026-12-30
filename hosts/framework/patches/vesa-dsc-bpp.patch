@@ -277,7 +277,12 @@ index 056eff8cbd1a..26d53a548a27 100644
 -	drm_update_mso(connector, drm_edid);
 +	drm_update_vesa_specific_block(connector, drm_edid);
  
-@@ -6852,6 +6877,10 @@ static int add_displayid_detailed_1_modes(struct drm_connector *connector,
+@@ -6848,10 +6872,14 @@ static int add_displayid_detailed_1_modes(struct drm_connector *connector,
+ 	for (i = 0; i < num_timings; i++) {
+ 		struct displayid_detailed_timings_1 *timings = &det->timings[i];
+ 
+-		newmode = drm_mode_displayid_detailed(connector->dev, timings, type_7);
++		newmode = drm_mode_displayid_detailed(connector->dev, timings, type_7);
  		if (!newmode)
  			continue;
  
