@@ -68,21 +68,6 @@ let
     '';
   };
 
-  reducedMotionToggleExtension = pkgs.stdenvNoCC.mkDerivation {
-    pname = "gnome-shell-extension-reduced-motion-toggle";
-    version = "1";
-    src = ../../../gnome-extensions/reduced-motion-toggle;
-
-    installPhase = ''
-      runHook preInstall
-
-      mkdir -p "$out/share/gnome-shell/extensions/reduced-motion-toggle@jetpham.github.com"
-      cp -r . "$out/share/gnome-shell/extensions/reduced-motion-toggle@jetpham.github.com"
-
-      runHook postInstall
-    '';
-  };
-
   worldCalendarExtension = pkgs.stdenvNoCC.mkDerivation {
     pname = "gnome-shell-extension-world-calendar";
     version = "1";
@@ -161,7 +146,6 @@ let
     gnomeExtensions.hide-top-bar
     gnomeExtensions.system-monitor-next
     gnomeExtensions.wifi-qrcode
-    reducedMotionToggleExtension
 
     nerd-fonts.commit-mono
   ];

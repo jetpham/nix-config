@@ -144,7 +144,6 @@ in
       cursor-size = 28;
       cursor-theme = "Adwaita";
       document-font-name = "Atkinson Hyperlegible Next 11";
-      enable-animations = false;
       enable-hot-corners = false;
       font-name = "Atkinson Hyperlegible Next 11";
       monospace-font-name = "CommitMono Nerd Font 11";
@@ -200,7 +199,6 @@ in
         "system-monitor-next@paradoxxx.zero.gmail.com"
         "clipboard-indicator@tudmotu.com"
         "auto-move-windows@gnome-shell-extensions.gcampax.github.com"
-        "reduced-motion-toggle@jetpham.github.com"
         "desktop-world-calendar@jetpham.github.com"
       ]
       ++ extraEnabledExtensions;

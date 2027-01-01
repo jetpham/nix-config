@@ -7,15 +7,13 @@
 }:
 
 let
-  passwordLogin = lib.mkBefore [
-    {
-      settings."org/gnome/login-screen" = {
-        enable-password-authentication = true;
-        enable-fingerprint-authentication = false;
-      };
-      lockAll = true;
-    }
-  ];
+  passwordLogin = {
+    settings."org/gnome/login-screen" = {
+      enable-password-authentication = true;
+      enable-fingerprint-authentication = false;
+    };
+    lockAll = true;
+  };
   t3codeServerPort = 3773;
   t3codeTailnetPort = 8443;
   t3codeStateDir = "/home/jet/.t3";
@@ -94,8 +92,14 @@ in
 
   services.fprintd.enable = false;
   programs.dconf.profiles = {
-    gdm.databases = passwordLogin;
-    user.databases = passwordLogin;
+    gdm.databases = lib.mkBefore [ passwordLogin ];
+    user.databases = lib.mkBefore [
+      passwordLogin
+      {
+        settings."org/gnome/desktop/interface".enable-animations = false;
+        lockAll = true;
+      }
+    ];
   };
 
   systemd.services.t3code = {
