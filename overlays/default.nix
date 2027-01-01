@@ -172,21 +172,26 @@
       }).overrideAttrs
         (
           finalAttrs: previousAttrs: {
-            version = "0.1.19-nightly.20261229.6978";
+            version = "0.1.19-nightly.20270101.7111";
             meta = previousAttrs.meta // {
               changelog = "https://github.com/pingdotgg/t3code/releases/tag/v${finalAttrs.version}";
             };
             src = final.fetchFromGitHub {
               owner = "pingdotgg";
               repo = "t3code";
-              rev = "aeb0d6df6cba49907edc7dab83446dcfb1b85174";
-              hash = "sha256-ibwTO+o2uiMh0mv0dZ9mD2g0xoWk/gm0KAtpZnjAv8I=";
+              rev = "fbe592ace0a79c8c0a238bf5b15843191929d417";
+              hash = "sha256-GyB/UXpLujPR6gUo208z+lLCCbBavs7bc4fVYgdb+wI=";
             };
-            pnpmDeps = previousAttrs.pnpmDeps.overrideAttrs (_: {
+            pnpmDeps = previousAttrs.pnpmDeps.overrideAttrs (old: {
               pnpm_config_fetch_retries = 5;
               pnpm_config_fetch_timeout = 600000;
               pnpm_config_network_concurrency = 8;
-              outputHash = "sha256-zBQ15A5nZ2uO3Fa/wni0ZITo5rB+aThZwz6OPzcGxV0=";
+              # Fetch native dependencies only for the Framework build platform.
+              installPhase = builtins.replaceStrings
+                [ "pnpm_config_force_ignores_platform=true" ]
+                [ "pnpm_config_force_ignores_platform=false" ]
+                old.installPhase;
+              outputHash = "sha256-Ex5nrwBHJy4fkTKui0pR3+wIbzpGGPwV8UCA0A7hW4Q=";
             });
             # SnapShots probes this bundle even when GNOME already has the
             # extension installed. The upstream Nix install phase omits it.
