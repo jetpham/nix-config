@@ -1,6 +1,6 @@
 { ... }:
 
 {
-  time.timeZone = "America/Los_Angeles";
+  time.timeZone = "Europe/Berlin";
   i18n.defaultLocale = "en_US.UTF-8";
 }
